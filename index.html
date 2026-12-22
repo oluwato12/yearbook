@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yearbook 2026</title>
+<meta name="claude:search" content="Yearbook 2026 is a year-in-review app. You answer eight short questions about your year, then get a written review, a shareable image card and three goals with small steps for 2027. Similar to a Spotify Wrapped for your life, a year-end reflection and goal planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14163F;--card:#1D2058;--ink:#EEF0FF;--mute:#A3A8D6;--line:#34388A;--accent:#FF7A9A;--mint:#7CE3C2;--on-accent:#14163F;
+--disp:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14163F;--card:#1D2058;--ink:#EEF0FF;--mute:#A3A8D6;--line:#34388A;--accent:#FF7A9A;--on-accent:#14163F;color-scheme:dark}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#F6F4FF;--card:#FFFFFF;--ink:#1A1C4A;--mute:#575B94;--line:#D3CFF3;--accent:#C72B63;--on-accent:#FFFFFF;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#14163F;--card:#1D2058;--ink:#EEF0FF;--mute:#A3A8D6;--line:#34388A;--accent:#FF7A9A;--on-accent:#14163F;color-scheme:dark}
+:root[data-theme="light"]{--bg:#F6F4FF;--card:#FFFFFF;--ink:#1A1C4A;--mute:#575B94;--line:#D3CFF3;--accent:#C72B63;--on-accent:#FFFFFF;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px 20px 56px}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;letter-spacing:-.02em}
+.big{font:800 clamp(92px,30vw,168px)/.85 var(--disp);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--accent);margin:24px 0 20px}
+h1{font-size:clamp(30px,8vw,40px);font-weight:800}
+p{margin:12px 0}.mute{color:var(--mute)}
+button,.btn{font:600 17px var(--body);border:0;border-radius:14px;padding:15px 22px;cursor:pointer;background:var(--accent);color:var(--on-accent);text-decoration:none;display:inline-block;text-align:center}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 34px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.step{font-size:15px;color:var(--mute)}
+h2{font-size:clamp(26px,7vw,34px);font-weight:800;margin:6px 0 8px}
+textarea,input{width:100%;font:400 18px/1.5 var(--body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:16px 0 20px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.card-img{width:100%;border-radius:18px;display:block;margin:20px 0 14px;border:1px solid var(--line)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;margin:18px 0}
+.panel h3{font-size:22px;margin-bottom:6px}
+.goal{border-top:1px solid var(--line);padding:14px 0}.goal:first-of-type{border-top:0}
+.goal b{font-family:var(--disp);font-size:19px;display:block}
+.goal ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.prem{border:1.5px solid var(--accent)}
+.load{text-align:center;padding:60px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);animation:p 1s infinite alternate}
+@keyframes p{to{transform:scale(.4);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.bar i{transition:none}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const YEAR=2026;
+// Paste your Lemon Squeezy / Gumroad / Paddle checkout link here to enable the Premium button.
+const PREMIUM_URL="";
+const Q=[
+{k:"best",t:"What was the best moment of "+YEAR+"?",h:"A trip, a win, a quiet evening. Anything."},
+{k:"hard",t:"What was the hardest part?",h:"Something that tested you."},
+{k:"proud",t:"What are you most proud of?",h:"Big or small."},
+{k:"learn",t:"What did you learn this year?",h:"About work, people or yourself."},
+{k:"who",t:"Who mattered most to your year?",h:"A person, a team, a pet."},
+{k:"word",t:"Describe "+YEAR+" in one word.",h:"Just one.",one:true},
+{k:"leave",t:"What do you want to leave behind?",h:"A habit, a worry, a version of you."},
+{k:"more",t:"What do you want more of in "+(YEAR+1)+"?",h:"Be specific if you can."}
+];
+const TH={Work:/work|job|career|promot|client|business|launch|project|startup|salary|boss/i,Family:/family|mom|mother|dad|father|son\b|daughter|baby|sister|brother|kid|child|wedding|partner|wife|husband/i,Friends:/friend|community|team|buddy/i,Travel:/trip|travel|flight|abroad|vacation|holiday|visit/i,Health:/health|gym|run|workout|sleep|weight|sport|fit|sober|therapy|rest|energy/i,Learning:/learn|study|course|degree|master|exam|school|read|book|skill/i,Money:/money|sav(e|ing)|debt|income|invest|rent|house|buy|financ/i,Creativity:/write|music|art\b|design|paint|film|create|build|app\b|code|craft/i};
+const a={};let i=0;
+const $=s=>document.querySelector(s);const app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sh=(s,n=80)=>{s=(s||"").trim().replace(/\s+/g," ");return s.length>n?s.slice(0,n-1).trimEnd()+"…":s};
+
+function start(){
+ app.innerHTML=`<p class="mute">Yearbook</p><div class="big" aria-hidden="true">${YEAR}</div>
+ <h1>Your year, in one page.</h1>
+ <p class="mute">Answer eight quick questions. Get a written review, a card to share and three goals for ${YEAR+1}. It takes about three minutes.</p>
+ <p><button id="go">Start my review</button></p>
+ <p class="mute" style="font-size:14px">Your answers stay on this page. Nothing is stored.</p>`;
+ $("#go").onclick=()=>{i=0;ask()};
+}
+function ask(){
+ const q=Q[i];
+ app.innerHTML=`<div class="step">Question ${i+1} of ${Q.length}</div><div class="bar"><i style="width:${(i/Q.length)*100}%"></i></div>
+ <h2>${esc(q.t)}</h2><p class="mute">${esc(q.h)}</p>
+ ${q.one?'<input id="in" maxlength="24" autocomplete="off" aria-label="Your answer">':'<textarea id="in" rows="4" maxlength="400" aria-label="Your answer"></textarea>'}
+ <div class="row"><button id="next" disabled>${i==Q.length-1?"Create my review":"Next"}</button>${i?'<button id="back" class="ghost">Back</button>':""}</div>`;
+ const f=$("#in"),n=$("#next");f.value=a[q.k]||"";n.disabled=!f.value.trim();
+ f.oninput=()=>n.disabled=!f.value.trim();
+ f.focus();
+ n.onclick=()=>{a[q.k]=f.value.trim();i++;i<Q.length?ask():build()};
+ if(i)$("#back").onclick=()=>{a[q.k]=f.value.trim();i--;ask()};
+}
+function themes(){
+ const all=Object.values(a).join(" ");
+ const sc=Object.entries(TH).map(([k,r])=>[k,(all.match(new RegExp(r.source,"gi"))||[]).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+ for(const f of ["Growth","Resilience","Hope"])if(sc.length<3&&!sc.includes(f))sc.push(f);
+ return sc.slice(0,3);
+}
+function rules(){
+ const w=sh(a.word,24);
+ return{headline:`${YEAR} was the year of “${w}”.`,
+ summary:`Your best moment: ${sh(a.best,90)}. The hardest part was ${sh(a.hard,90)}, and you got through it. You’re proudest of ${sh(a.proud,90)}. What you learned: ${sh(a.learn,90)}. The one who mattered most: ${sh(a.who,60)}.`,
+ themes:themes(),
+ goals:[
+ {title:`Make room for: ${sh(a.more,60)}`,steps:["Pick one action you can do in under 10 minutes a day","Put it in your calendar for the first week of January","Review after 30 days and adjust"]},
+ {title:`Let go of: ${sh(a.leave,60)}`,steps:["Name what usually triggers it","Choose one replacement habit","Check in with yourself every Sunday"]},
+ {title:`Keep building: ${sh(a.proud,60)}`,steps:["Write down what made it work","Repeat it once a month","Share your progress with someone you trust"]}]};
+}
+async function ai(){
+ const s=await claude.use("sample");if(!s)return null;
+ const prompt=`You write warm, specific year-end reviews. Using only the answers below, return JSON only, no markdown: {"headline": string (max 12 words), "summary": string (max 70 words, second person, specific), "themes": [3 one-word strings], "goals": [3 objects {"title": string (max 9 words), "steps": [3 short strings]}]}. The goals must follow from what the person wants more of and wants to leave behind.\nAnswers:\n`+Q.map(q=>q.t+" "+a[q.k]).join("\n");
+ const r=await Promise.race([s.json(prompt,{modelTier:"default"}),new Promise((_,j)=>setTimeout(()=>j("timeout"),25000))]);
+ if(!r||!r.headline||!Array.isArray(r.goals)||r.goals.length<1||!Array.isArray(r.themes))return null;
+ return{headline:String(r.headline),summary:String(r.summary||""),themes:r.themes.slice(0,3).map(String),goals:r.goals.slice(0,3).map(g=>({title:String(g.title),steps:(g.steps||[]).slice(0,3).map(String)}))};
+}
+async function build(){
+ app.innerHTML=`<div class="load"><span class="dot"></span><p>Writing your review…</p></div>`;
+ let r=null;try{r=await ai()}catch(e){r=null}
+ show(r||rules());
+}
+function wrap(c,t,x,y,w,lh){const ws=t.split(" ");let l="";for(const q of ws){const tt=l?l+" "+q:q;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y);y+=lh;l=q}else l=tt}c.fillText(l,x,y);return y+lh}
+function card(r){
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#1D2058");g.addColorStop(1,"#14163F");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ const D='"Bricolage Grotesque","Trebuchet MS",sans-serif',B='"Instrument Sans",system-ui,sans-serif';
+ x.fillStyle="#FF7A9A";x.font=`800 400px ${D}`;x.globalAlpha=.18;x.fillText(String(YEAR),-20,520);x.globalAlpha=1;
+ x.fillStyle="#A3A8D6";x.font=`600 34px ${B}`;x.fillText("My year in review",72,110);
+ x.fillStyle="#EEF0FF";x.font=`800 84px ${D}`;let y=wrap(x,r.headline,72,620,936,92);
+ x.font=`600 36px ${B}`;let tx=72;y+=24;
+ for(const t of r.themes){const w=x.measureText(t).width+56;x.fillStyle="#7CE3C2";x.beginPath();x.roundRect(tx,y,w,64,32);x.fill();x.fillStyle="#14163F";x.fillText(t,tx+28,y+43);tx+=w+16}
+ y+=130;x.fillStyle="#A3A8D6";x.font=`400 34px ${B}`;
+ r.goals.forEach((q,n)=>{x.fillStyle="#FF7A9A";x.fillText(`${YEAR+1} goal ${n+1}`,72,y);x.fillStyle="#EEF0FF";y=wrap(x,sh(q.title,52),72,y+44,936,42)+14});
+ x.fillStyle="#A3A8D6";x.font=`600 30px ${B}`;x.fillText("Made with Yearbook "+YEAR,72,1290);
+ return c;
+}
+function show(r){
+ const c=card(r);const url=c.toDataURL("image/png");
+ app.innerHTML=`<h1>${esc(r.headline)}</h1>
+ <img class="card-img" src="${url}" alt="Your shareable year in review card">
+ <div class="row"><button id="save">Save image</button><button id="share" class="ghost">Share</button></div>
+ <p id="tip" class="mute" style="font-size:14px">Tip: press and hold the card to save it on your phone.</p>
+ <div class="panel"><h3>Your year</h3><p>${esc(r.summary)}</p></div>
+ <div class="panel"><h3>Your goals for ${YEAR+1}</h3>${r.goals.map(g=>`<div class="goal"><b>${esc(g.title)}</b><ul>${g.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>`).join("")}</div>
+ <div class="panel prem"><h3>Want the full plan?</h3><p class="mute">Get a 12-month plan with monthly check-ins and a printable PDF of your review.</p>
+ <p>${PREMIUM_URL.startsWith("https://")?`<a class="btn" href="${esc(PREMIUM_URL)}" target="_blank" rel="noopener">Unlock Premium · $7</a>`:`<button disabled>Premium coming soon</button>`}</p></div>
+ <p><button id="again" class="ghost">Start over</button></p>`;
+ const blob=()=>new Promise(res=>c.toBlob(res,"image/png"));
+ $("#save").onclick=async()=>{try{const d=await claude.use("downloads");if(!d)throw 0;await d.save({filename:`yearbook-${YEAR}.png`,data:await blob()});}catch(e){$("#tip").textContent="Press and hold the card above to save it."}};
+ $("#share").onclick=async()=>{try{const f=new File([await blob()],`yearbook-${YEAR}.png`,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:`My ${YEAR}`});else throw 0}catch(e){$("#tip").textContent="Sharing isn’t available here. Save the image and post it from your gallery."}};
+ $("#again").onclick=()=>{for(const k in a)delete a[k];start()};
+ window.scrollTo(0,0);
+}
+start();
+</script>
+</body>
+</html>
